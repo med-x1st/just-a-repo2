@@ -5,7 +5,7 @@ COPY pom.xml mvnw ./
 RUN chmod +x ./mvnw && ./mvnw dependency:go-offline -B
 
 FROM deps AS tester-and-builder
-COPY src/ /src
+COPY src/ src/
 RUN ./mvnw package
 
 

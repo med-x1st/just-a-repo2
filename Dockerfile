@@ -14,8 +14,9 @@ RUN ./mvnw clean package -DskipTests
 
 
 FROM eclipse-temurin:17-jre-alpine AS runner
-WORKDIR /app
 RUN addgroup -S spring && adduser -S spring -G spring
+WORKDIR /app
+RUN chown -R spring:spring /app
 COPY --chown=spring:spring --from=builder /build/target/*.jar app.jar
 USER spring:spring
 ENTRYPOINT ["java", "-jar", "app.jar"]

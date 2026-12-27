@@ -6,8 +6,27 @@ on:
       - main
 
 jobs:
+  test:
+    name: Run Maven Tests
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: checkout-code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Set up Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '21'
+          cache: 'maven'
+
+      - name: Run unit tests
+        run: ./mvnw test -B
+
   build-and-push:
     name: Build and Push docker image
+    needs: test
     runs-on: ubuntu-latest
 
     steps:
@@ -22,12 +41,12 @@ jobs:
         uses: docker/metadata-action@dc802804100637a589fabce1cb79ff13a1411302 # 6.2.0
         with:
           images: ${{secrets.DOCKER_USERNAME}}/repo1
-          tags: | 
+          tags: |
             type=raw,value=latest
             type=sha,format=short
 
       - name: login to docker
-        uses: docker/login-action@dbcb813823bdd20940b903addbd779551569679f #4.6.0
+        uses: docker/login-action@dbcb813823bdd20940b903addbd779551569679f # 4.6.0
         with:
           username: ${{secrets.DOCKER_USERNAME}}
           password: ${{secrets.DOCKER_TOKEN}}
